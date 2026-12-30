@@ -1,24 +1,8 @@
 import { defineConfig } from "tsup";
 
-const entries = [
-  "src/index.ts",
-  "src/array/index.ts",
-  "src/object/index.ts",
-  "src/string/index.ts",
-  "src/number/index.ts",
-  "src/date/index.ts",
-  "src/async/index.ts",
-  "src/function/index.ts",
-  "src/type/index.ts",
-  "src/url/index.ts",
-  "src/browser/index.ts",
-  "src/storage/index.ts",
-  "src/css/index.ts",
-  "src/tree/index.ts",
-];
-
 export default defineConfig({
-  entry: entries,
+  // 새 카테고리를 추가하면 package.json의 exports에도 등록해야 합니다.
+  entry: ["src/index.ts", "src/*/index.ts"],
   format: ["esm", "cjs"],
   dts: true,
   splitting: false,

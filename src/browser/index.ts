@@ -43,12 +43,15 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 export function getCookie(name: string): string | undefined {
   if (!isBrowser()) return undefined;
 
-  const matched = document.cookie
-    .split("; ")
-    .find((row) => row.startsWith(`${name}=`));
+  const rows = document.cookie.split("; ");
 
-  if (!matched) return undefined;
-  return decodeURIComponent(matched.slice(name.length + 1));
+  // setCookie는 이름을 인코딩해 저장하고, 서버 등 외부에서 설정한 쿠키는 원래 이름일 수 있습니다.
+  for (const key of [encodeURIComponent(name), name]) {
+    const matched = rows.find((row) => row.startsWith(`${key}=`));
+    if (matched) return decodeURIComponent(matched.slice(key.length + 1));
+  }
+
+  return undefined;
 }
 
 /** 쿠키를 설정합니다. (서버에서는 no-op) */

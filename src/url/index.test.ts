@@ -18,6 +18,8 @@ describe("url", () => {
     ]);
     expect(parseQuery(url)).toEqual({ q: "dogu", tag: ["ts", "react"] });
     expect(parseQuery("https://example.com/search#results")).toEqual({});
+    expect(parseQuery("?q=dogu#results")).toEqual({ q: "dogu" });
+    expect(parseQuery("q=dogu")).toEqual({ q: "dogu" });
   });
 
   it("joinUrl", () => {
@@ -29,5 +31,6 @@ describe("url", () => {
   it("withQuery", () => {
     expect(withQuery("/search", { q: "react" })).toBe("/search?q=react");
     expect(withQuery("/search?sort=asc", { q: "next" })).toBe("/search?sort=asc&q=next");
+    expect(withQuery("/search?sort=asc#top", { q: "next" })).toBe("/search?sort=asc&q=next#top");
   });
 });

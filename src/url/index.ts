@@ -7,14 +7,18 @@ export type QueryInput = Record<string, QueryValue | QueryValue[]>;
 /** URL 쿼리 파라미터의 단일 항목 타입 */
 export type QueryEntry = { key: string; value: string };
 
+/** URL을 해시 앞부분과 해시(`#` 포함, 없으면 빈 문자열)로 나눕니다. */
+function splitHash(url: string): [withoutHash: string, hash: string] {
+  const hashIndex = url.indexOf("#");
+  return hashIndex >= 0 ? [url.slice(0, hashIndex), url.slice(hashIndex)] : [url, ""];
+}
+
 function getQueryString(input: string): string {
-  const hashIndex = input.indexOf("#");
-  const withoutHash = hashIndex >= 0 ? input.slice(0, hashIndex) : input;
+  const [withoutHash] = splitHash(input);
   const queryIndex = withoutHash.indexOf("?");
 
   if (queryIndex >= 0) return withoutHash.slice(queryIndex + 1);
-  if (withoutHash.includes("://")) return "";
-  return withoutHash.startsWith("?") ? withoutHash.slice(1) : withoutHash;
+  return withoutHash.includes("://") ? "" : withoutHash;
 }
 
 /** 객체를 URL 쿼리 문자열로 직렬화합니다. (`null`/`undefined`는 제외) */
@@ -81,9 +85,7 @@ export function withQuery(url: string, query: QueryInput): string {
   const qs = stringifyQuery(query);
   if (!qs) return url;
 
-  const hashIndex = url.indexOf("#");
-  const hash = hashIndex >= 0 ? url.slice(hashIndex) : "";
-  const withoutHash = hashIndex >= 0 ? url.slice(0, hashIndex) : url;
+  const [withoutHash, hash] = splitHash(url);
   const separator = withoutHash.includes("?") ? "&" : "?";
 
   return `${withoutHash}${separator}${qs}${hash}`;

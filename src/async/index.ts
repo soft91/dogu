@@ -73,21 +73,24 @@ export function pLimit(concurrency: number) {
   let active = 0;
   const queue: Array<() => void> = [];
 
-  const next = () => {
-    active -= 1;
-    queue.shift()?.();
+  const release = () => {
+    const resume = queue.shift();
+    // 대기자가 있으면 active를 줄이지 않고 자리를 그대로 넘겨, 그 사이 새 호출이 끼어들지 못하게 합니다.
+    if (resume) resume();
+    else active -= 1;
   };
 
   return async function run<T>(fn: () => Promise<T>): Promise<T> {
     if (active >= concurrency) {
       await new Promise<void>((resolve) => queue.push(resolve));
+    } else {
+      active += 1;
     }
 
-    active += 1;
     try {
       return await fn();
     } finally {
-      next();
+      release();
     }
   };
 }

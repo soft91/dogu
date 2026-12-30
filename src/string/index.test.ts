@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { camelCase, kebabCase, slugify, truncate } from "./index";
+import { camelCase, kebabCase, slugify, stripSuffix, truncate } from "./index";
 
 describe("string", () => {
   it("camelCase / kebabCase", () => {
@@ -13,5 +13,11 @@ describe("string", () => {
 
   it("slugify", () => {
     expect(slugify("Hello World!")).toBe("hello-world");
+  });
+
+  it("stripSuffix", () => {
+    expect(stripSuffix("file.json", ".json")).toBe("file");
+    expect(stripSuffix("file", ".json")).toBe("file");
+    expect(stripSuffix("file", "")).toBe("file");
   });
 });

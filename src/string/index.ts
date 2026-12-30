@@ -80,5 +80,5 @@ export function stripPrefix(value: string, prefix: string): string {
 
 /** 문자열 뒤의 접미사를 제거합니다. (없으면 그대로 반환) */
 export function stripSuffix(value: string, suffix: string): string {
-  return value.endsWith(suffix) ? value.slice(0, -suffix.length) : value;
+  return value.endsWith(suffix) ? value.slice(0, value.length - suffix.length) : value;
 }
